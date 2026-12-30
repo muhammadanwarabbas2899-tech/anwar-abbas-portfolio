@@ -151,7 +151,7 @@ function Portfolio() {
             <p>A few projects and experiments<br />from my learning journey.</p>
           </div>
           <div className="project-list">
-            {liveProjects.map((project, index) => (
+            {liveProjects.map((project) => (
               <article className={`project-card ${project.visual}`} key={project.number}>
                 <div className="project-meta"><span>{project.number} / {String(liveProjects.length).padStart(2, "0")}</span><span>{project.type}</span></div>
                 <div className="project-body">
