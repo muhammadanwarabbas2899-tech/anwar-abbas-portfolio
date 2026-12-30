@@ -1,4 +1,4 @@
-import { FormEvent, useState } from "react";
+import { type FormEvent, useState } from "react";
 import { Bot, MessageCircle, Send, X } from "lucide-react";
 
 export default function Assistant() {
