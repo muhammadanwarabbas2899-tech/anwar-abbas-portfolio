@@ -1,0 +1,19 @@
+import { FormEvent, useState } from "react";
+import { MessageSquareText, Send } from "lucide-react";
+
+export default function Feedback() {
+  const [form,setForm] = useState({name:"",relationship:"",message:"",website:""});
+  const [status,setStatus] = useState("");
+  const [busy,setBusy] = useState(false);
+  async function submit(e:FormEvent) {
+    e.preventDefault(); setBusy(true); setStatus("");
+    try {
+      const response = await fetch("/api/reviews",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(form)});
+      const data = await response.json();
+      if(!response.ok) throw new Error(data.error||"Could not submit review.");
+      setStatus(data.message); setForm({name:"",relationship:"",message:"",website:""});
+    } catch(e) { setStatus(e instanceof Error?e.message:"Something went wrong."); }
+    finally { setBusy(false); }
+  }
+  return <section className="feedback-section section-wrap" id="feedback"><div><span className="mono-label">A NOTE FROM YOU</span><h2>Leave a <em>thought.</em></h2><p>Have we worked together or crossed paths on a project? Share a short note. Submissions are reviewed before appearing publicly.</p></div><form className="feedback-form" onSubmit={submit}><div className="feedback-fields"><label>Your name<input required minLength={2} maxLength={70} value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/></label><label>How do you know Anwar?<input required minLength={2} maxLength={80} placeholder="e.g. Project collaborator" value={form.relationship} onChange={e=>setForm({...form,relationship:e.target.value})}/></label></div><label>Your message<textarea required minLength={15} maxLength={500} rows={4} value={form.message} onChange={e=>setForm({...form,message:e.target.value})}/></label><label className="feedback-honeypot" aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={form.website} onChange={e=>setForm({...form,website:e.target.value})}/></label><button className="feedback-submit" disabled={busy}><MessageSquareText size={16}/>{busy?"Sending…":"Submit for review"}<Send size={15}/></button>{status&&<p className="feedback-status" role="status">{status}</p>}</form></section>;
+}

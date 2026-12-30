@@ -1,0 +1,11 @@
+name = "anwar-abbas-portfolio"
+compatibility_date = "2026-12-31"
+pages_build_output_dir = "./dist"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "anwar-portfolio-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+# Set the ADMIN_PASSWORD as a Cloudflare Pages secret. Never commit it here.
