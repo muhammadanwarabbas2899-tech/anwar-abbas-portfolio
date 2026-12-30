@@ -1,4 +1,4 @@
-import { FormEvent, useState } from "react";
+import { type FormEvent, useState } from "react";
 import { MessageSquareText, Send } from "lucide-react";
 
 export default function Feedback() {
