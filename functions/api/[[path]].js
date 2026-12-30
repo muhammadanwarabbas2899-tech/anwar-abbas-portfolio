@@ -14,8 +14,8 @@ function cookieValue(request, name) {
   return entry ? decodeURIComponent(entry.slice(name.length + 1)) : "";
 }
 
-function cookieHeader(value, maxAge) {
-  return `anwar_admin=${encodeURIComponent(value)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
+function cookieHeader(value, maxAge, secure = true) {
+  return `anwar_admin=${encodeURIComponent(value)}; Path=/; HttpOnly; ${secure ? "Secure; " : ""}SameSite=Strict; Max-Age=${maxAge}`;
 }
 
 async function sha256(value) {
@@ -143,22 +143,19 @@ async function handle(request, env) {
     if (!await rateAllowed(env.DB, "login:" + await sha256(ip), 6, 900)) return fail("Too many attempts. Try again in 15 minutes.", 429);
     if (!env.ADMIN_PASSWORD || typeof body.password !== "string") return fail("Admin authentication is not configured.", 503);
     const [provided, expected] = await Promise.all([sha256(body.password), sha256(env.ADMIN_PASSWORD)]);
-    if (provided.length !== expected.length || !crypto.subtle.timingSafeEqual) {
-      if (provided !== expected) return fail("Invalid credentials.", 401);
-    } else {
-      const a = new TextEncoder().encode(provided), b = new TextEncoder().encode(expected);
-      if (!a.every((v, i) => v === b[i])) return fail("Invalid credentials.", 401);
-    }
+    let mismatch = provided.length ^ expected.length;
+    for (let i = 0; i < Math.max(provided.length, expected.length); i++) mismatch |= (provided.charCodeAt(i) || 0) ^ (expected.charCodeAt(i) || 0);
+    if (mismatch !== 0) return fail("Invalid credentials.", 401);
     const token = Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, "0")).join("");
     const hash = await sha256(token), expires = now() + 60 * 60 * 12;
     await env.DB.prepare("INSERT INTO admin_sessions(token_hash,expires_at) VALUES(?,?)").bind(hash, expires).run();
-    return json({ ok: true }, 200, { "set-cookie": cookieHeader(token, 60 * 60 * 12) });
+    return json({ ok: true }, 200, { "set-cookie": cookieHeader(token, 60 * 60 * 12, url.protocol === "https:") });
   }
 
   if (method === "POST" && path === "admin/logout") {
     const token = cookieValue(request, "anwar_admin");
     if (token) await env.DB.prepare("DELETE FROM admin_sessions WHERE token_hash=?").bind(await sha256(token)).run();
-    return json({ ok: true }, 200, { "set-cookie": cookieHeader("", 0) });
+    return json({ ok: true }, 200, { "set-cookie": cookieHeader("", 0, url.protocol === "https:") });
   }
 
   if (path.startsWith("admin/")) {
