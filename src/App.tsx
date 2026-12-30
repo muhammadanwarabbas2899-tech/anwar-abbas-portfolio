@@ -86,7 +86,7 @@ function App() {
       <main id="top">
         <section className="hero section-wrap">
           <div className="hero-topline">
-            <span><i className="status-dot" /> AVAILABLE FOR THE RIGHT PROJECT</span>
+            <span><i className="status-dot" /> OPEN TO THOUGHTFUL COLLABORATIONS</span>
             <span className="hero-location">DERA ALLAH YAR, PAKISTAN <span>↗</span></span>
           </div>
           <div className="hero-grid">
@@ -109,8 +109,8 @@ function App() {
               <div className="art-cross cross-two" />
               <div className="art-core"><span>A</span><i>BUILD / LEARN / REPEAT</i></div>
               <div className="art-label label-top">IDEAS INTO INTERFACES</div>
-              <div className="art-label label-bottom">EST. 2009 — ALWAYS IN PROGRESS</div>
-              <div className="art-coordinate">29°03' N<br />68°13' E</div>
+              <div className="art-label label-bottom">CURIOUS BY DEFAULT — ALWAYS IN PROGRESS</div>
+              <div className="art-coordinate">BALOCHISTAN<br />PAKISTAN</div>
               <div className="art-stamp"><Sparkles size={15} /> OPEN TO<br />POSSIBILITY</div>
             </motion.div>
           </div>
