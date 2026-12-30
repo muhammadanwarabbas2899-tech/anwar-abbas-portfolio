@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import { ArrowDownRight, ArrowUpRight, AtSign, Github, Menu, X, MoveUpRight, Sparkles } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
+import Admin from "./Admin";
+import Assistant from "./Assistant";
+import Feedback from "./Feedback";
+import ContactForm from "./ContactForm";
 
 const projects = [
   {
@@ -43,9 +47,25 @@ const capabilities = [
 ];
 
 function App() {
+  return window.location.pathname.startsWith("/admin") ? <Admin /> : <Portfolio />;
+}
+
+function Portfolio() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [liveProjects, setLiveProjects] = useState(projects);
   const [scroll, setScroll] = useState(0);
   const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    fetch("/api/public").then(r => r.ok ? r.json() : null).then(data => {
+      if (data && Array.isArray(data.projects) && data.projects.length) {
+        setLiveProjects(data.projects.map((p: any, index: number) => ({
+          number: String(index + 1).padStart(2, "0"), type: p.category, title: p.title,
+          description: p.description, tags: p.tags, link: p.url, mark: p.title.split(/\\s+/).map((part: string) => part[0]).join("").slice(0, 5).toUpperCase(), visual: p.visual
+        })));
+      }
+    }).catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     const update = () => {
@@ -131,9 +151,9 @@ function App() {
             <p>A few projects and experiments<br />from my learning journey.</p>
           </div>
           <div className="project-list">
-            {projects.map((project) => (
+            {liveProjects.map((project, index) => (
               <article className={`project-card ${project.visual}`} key={project.number}>
-                <div className="project-meta"><span>{project.number} / 03</span><span>{project.type}</span></div>
+                <div className="project-meta"><span>{project.number} / {String(liveProjects.length).padStart(2, "0")}</span><span>{project.type}</span></div>
                 <div className="project-body">
                   <div className="project-visual" aria-hidden="true">
                     <div className="visual-grid" />
@@ -185,19 +205,23 @@ function App() {
           <div className="principle-note"><span>MY WORKING PRINCIPLE</span><p>Stay curious. Make it useful. Sweat the details.</p><span className="principle-star">✳</span></div>
         </section>
 
+        <Feedback />
+
         <section className="contact-section" id="contact">
           <div className="section-wrap contact-inner">
             <span className="mono-label">04 — HAVE SOMETHING IN MIND?</span>
             <h2>Let's make<br /><em>something matter.</em></h2>
             <div className="contact-bottom">
               <p>Have a project, an idea, or simply want to connect? I’m open to thoughtful conversations and opportunities to learn and build.</p>
-              <a className="contact-button" href="mailto:sixoratechnologies@gmail.com"><span>Start a conversation</span><ArrowUpRight size={20} /></a>
+              <a className="contact-button" href="#contact-form"><span>Start a conversation</span><ArrowUpRight size={20} /></a>
             </div>
             <div className="contact-decoration">A<span>.</span></div>
           </div>
         </section>
+        <ContactForm />
       </main>
 
+      <Assistant />
       <footer className="site-footer section-wrap">
         <a className="footer-brand" href="#top">ANWAR ABBAS<span>© {new Date().getFullYear()}</span></a>
         <span className="footer-note">DESIGNED WITH INTENTION. BUILT TO KEEP EVOLVING.</span>
