@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowDownRight, ArrowRight, ArrowUpRight, AtSign, Code2, Github, Globe2, Menu, X, MoveUpRight, Sparkles } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, AtSign, Github, Menu, X, MoveUpRight, Sparkles } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 
 const projects = [
